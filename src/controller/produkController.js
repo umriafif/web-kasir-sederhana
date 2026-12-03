@@ -23,6 +23,36 @@ async function daftarProduk(req,res) {
     
 }
 
+function formTambahProduk(req, res) {
+    res.render('formProduk', {
+        mode: 'create',
+        produk: {}
+    })
+}
+
+async function tambahProduk(req, res) {
+    const namaProduk = (req.body.nama_produk || '').trim();
+    const hargaBeli = Number(req.body.harga_beli);
+    const hargaJual = Number(req.body.harga_jual);
+    const stok = Number(req.body.stok || 0);
+
+    if (namaProduk === '') {
+        return res.redirect(`/produk?error=${encodeURIComponent('Nama produk harus diisi.')}`);
+    }
+    try {
+        await pool.query('insert into produk (nama_produk, harga_beli, harga_jual, stok) values ($1, $2, $3, $4)', [namaProduk, hargaBeli, hargaJual, stok])
+        res.redirect(`/produk?success=${encodeURIComponent('Berhasil menambahkan produk baru.')}`)
+    } catch (err) {
+        if (err.code === '23514') {
+            return res.redirect(`/produk?error=${encodeURIComponent('Angka tidak boleh negatif.')}`)
+        }
+        console.error(err);
+        res.status(500).send('Terjadi kesalahan: ' + err.message);
+    }
+}
+
 module.exports = {
-    daftarProduk
+    daftarProduk,
+    formTambahProduk,
+    tambahProduk
 }
