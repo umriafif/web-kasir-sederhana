@@ -51,8 +51,70 @@ async function tambahProduk(req, res) {
     }
 }
 
+async function formEditProduk(req, res) {
+    try {
+        const idProduk = Number(req.params.id)
+        const hasil = await pool.query('select * from produk where id_produk = $1', [idProduk])
+
+        if (hasil.rows.length === 0) {
+            return res.redirect(`/produk?error=${encodeURIComponent('Produk tidak ditemukan.')}`)
+        }
+
+        res.render('formProduk', {
+            mode: 'edit',
+            produk: hasil.rows[0]
+        })
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Terjadi kesalahan: ' + err.message);
+    }
+}
+
+async function editProduk(req, res) {
+    const idProduk = Number(req.params.id)
+    const namaProduk = (req.body.nama_produk || '').trim();
+    const hargaBeli = Number(req.body.harga_beli);
+    const hargaJual = Number(req.body.harga_jual);
+    const stok = Number(req.body.stok);
+
+    if (namaProduk === '') {
+        return res.redirect(`/produk?error=${encodeURIComponent('Nama produk harus diisi.')}`);
+    }
+
+    try {
+        await pool.query('update produk set nama_produk = $1, harga_beli = $2, harga_jual = $3, stok = $4 where id_produk = $5', [namaProduk, hargaBeli, hargaJual, stok, idProduk])
+        res.redirect(`/produk?success=${encodeURIComponent('Berhasil memperbarui detail produk.')}`)
+    } catch (err) {
+        if (err.code === '23514') {
+            return res.redirect(`/produk?error=${encodeURIComponent('Angka tidak boleh negatif.')}`)
+        }
+        console.error(err);
+        res.status(500).send('Terjadi kesalahan: ' + err.message);
+    }
+}
+
+async function hapusProduk(req, res) {
+    const idProduk = Number(req.params.id)
+
+    try {
+        await pool.query('delete from produk where id_produk = $1', [idProduk])
+        res.redirect(`/produk?success=${encodeURIComponent(`Produk id ${idProduk} berhasil dihapus.`)}`)
+        
+    } catch (err) {
+        // error ketika produk masih menjadi FK
+        if (err.code === '23001' || err.code === '23503') {
+            return res.redirect(`/produk?error=${encodeURIComponent('Produk tidak dapat dihapus karena sudah memiliki riwayat transaksi.')}`)
+        }
+        console.error(err);
+        return res.redirect(`/produk?error=${encodeURIComponent('Gagal menghapus produk.')}`)
+    }
+}
+
 module.exports = {
     daftarProduk,
     formTambahProduk,
-    tambahProduk
+    tambahProduk,
+    formEditProduk,
+    editProduk,
+    hapusProduk
 }

@@ -1,6 +1,7 @@
 require('dotenv').config()
 const path = require('path');
 const express = require('express')
+const methodOverride = require('method-override');
 
 require('./src/config/db')
 const cekDB = require('./src/utils/test-db')
@@ -15,6 +16,7 @@ app.set('views', path.join(__dirname, 'src', 'views'));
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(express.static(path.join(__dirname, 'src', 'public')))
+app.use(methodOverride('_method'))
 
 // Middleware format harga dan tanggal, state nav active, 
 app.use(function (req, res, next) {
