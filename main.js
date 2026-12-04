@@ -42,6 +42,7 @@ app.use(function (req, res, next) {
 
 app.use('/produk', require('./src/routes/produkRoutes'))
 app.use('/pembelian', require('./src/routes/restokRoutes'))
+app.use('/penjualan', require('./src/routes/penjualanRoutes'))
 
 app.get('/', (req,res) => {
     res.redirect('/produk')
