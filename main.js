@@ -40,11 +40,13 @@ app.use(function (req, res, next) {
   next();
 });
 
+app.use('/produk', require('./src/routes/produkRoutes'))
+app.use('/pembelian', require('./src/routes/restokRoutes'))
+
 app.get('/', (req,res) => {
     res.redirect('/produk')
 })
 
-app.use('/produk', require('./src/routes/produkRoutes'))
 
 app.listen(PORT, async()=> {
     cekDB()
