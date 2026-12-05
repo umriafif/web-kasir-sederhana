@@ -1,0 +1,44 @@
+CREATE TABLE produk (
+    id_produk BIGSERIAL PRIMARY KEY,
+    nama_produk VARCHAR(100) NOT NULL,
+    harga_beli NUMERIC(12,2) NOT NULL CHECK (harga_beli >= 0),
+    harga_jual NUMERIC(12,2) NOT NULL CHECK (harga_jual >= 0),
+    stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0)
+);
+
+CREATE TABLE pembelian (
+    id_pembelian BIGSERIAL PRIMARY KEY,
+    tanggal TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (total >= 0)
+);
+
+CREATE TABLE detail_pembelian (
+    id_detail_pembelian BIGSERIAL PRIMARY KEY,
+    id_pembelian BIGINT NOT NULL REFERENCES pembelian(id_pembelian) ON DELETE CASCADE,
+    id_produk BIGINT NOT NULL REFERENCES produk(id_produk) ON DELETE RESTRICT,
+    jumlah INTEGER NOT NULL CHECK (jumlah > 0),
+    harga_beli NUMERIC(12,2) NOT NULL CHECK (harga_beli >= 0),
+    CONSTRAINT uq_pembelian_produk UNIQUE (id_pembelian, id_produk)
+);
+
+CREATE TABLE penjualan (
+    id_penjualan BIGSERIAL PRIMARY KEY,
+    tanggal TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (total >= 0),
+    pembayaran NUMERIC(12,2) NOT NULL CHECK (pembayaran >= 0),
+    CONSTRAINT chk_pembayaran_cukup CHECK (pembayaran >= total)
+);
+
+CREATE TABLE detail_penjualan (
+    id_detail BIGSERIAL PRIMARY KEY,
+    id_penjualan BIGINT NOT NULL REFERENCES penjualan(id_penjualan) ON DELETE CASCADE,
+    id_produk BIGINT NOT NULL REFERENCES produk(id_produk) ON DELETE RESTRICT,
+    jumlah INTEGER NOT NULL CHECK (jumlah > 0),
+    harga NUMERIC(12,2) NOT NULL CHECK (harga >= 0),
+    CONSTRAINT uq_penjualan_produk UNIQUE (id_penjualan, id_produk)
+);
+
+CREATE INDEX idx_detail_pembelian_pembelian ON detail_pembelian(id_pembelian);
+CREATE INDEX idx_detail_pembelian_produk ON detail_pembelian(id_produk);
+CREATE INDEX idx_detail_penjualan_penjualan ON detail_penjualan(id_penjualan);
+CREATE INDEX idx_detail_penjualan_produk ON detail_penjualan(id_produk);
