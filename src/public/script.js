@@ -1,4 +1,3 @@
-// Format angka ke Rupiah (contoh: 15000 -> "Rp 15.000")
 function keRupiah(angka) {
   return 'Rp ' + (Number(angka) || 0).toLocaleString('id-ID');
 }

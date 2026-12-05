@@ -161,9 +161,8 @@ async function detailPenjualan(req, res) {
             return res.redirect(`/penjualan/riwayat?error=${encodeURIComponent('Penjualan tidak ditemukan.')}`)
         }
 
-        // Hitung kembalian secara manual agar tidak NaN di EJS (3NF)
-        cekPenjualan.rows[0].kembalian =
-            Number(cekPenjualan.rows[0].pembayaran) - Number(cekPenjualan.rows[0].total)
+        // hitung sisa pembayaran
+        cekPenjualan.rows[0].kembalian = Number(cekPenjualan.rows[0].pembayaran) - Number(cekPenjualan.rows[0].total)
 
         const items = await pool.query('select * from detail_penjualan where id_penjualan = $1 order by id_detail asc', [id])
         const listProduk = await pool.query('select id_produk, nama_produk from produk')
