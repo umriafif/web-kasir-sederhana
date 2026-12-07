@@ -4,6 +4,7 @@ CREATE TABLE produk (
     harga_beli NUMERIC(12,2) NOT NULL CHECK (harga_beli >= 0),
     harga_jual NUMERIC(12,2) NOT NULL CHECK (harga_jual >= 0),
     stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0)
+    -- CONSTRAINT uq_nama_produk UNIQUE (nama_produk)
 );
 
 CREATE TABLE pembelian (
