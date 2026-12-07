@@ -31,7 +31,7 @@ function formTambahProduk(req, res) {
 }
 
 async function tambahProduk(req, res) {
-    const namaProduk = (req.body.nama_produk || '').trim();
+    const namaProduk = (req.body.nama_produk || '').trim().replace(/\s+/g, ' ');
     const hargaBeli = Number(req.body.harga_beli);
     const hargaJual = Number(req.body.harga_jual);
     const stok = Number(req.body.stok || 0);
@@ -40,9 +40,20 @@ async function tambahProduk(req, res) {
         return res.redirect(`/produk?error=${encodeURIComponent('Nama produk harus diisi.')}`);
     }
     try {
+        const cekDuplikat = await pool.query(
+            'SELECT id_produk FROM produk WHERE LOWER(nama_produk) = LOWER($1) LIMIT 1',
+            [namaProduk]
+        )
+        if (cekDuplikat.rows.length > 0) {
+            return res.redirect(`/produk?error=${encodeURIComponent('Nama produk sudah ada.')}`)
+        }
+
         await pool.query('insert into produk (nama_produk, harga_beli, harga_jual, stok) values ($1, $2, $3, $4)', [namaProduk, hargaBeli, hargaJual, stok])
         res.redirect(`/produk?success=${encodeURIComponent('Berhasil menambahkan produk baru.')}`)
     } catch (err) {
+        if (err.code === '23505') {
+            return res.redirect(`/produk?error=${encodeURIComponent('Nama produk sudah ada.')}`)
+        }
         if (err.code === '23514') {
             return res.redirect(`/produk?error=${encodeURIComponent('Angka tidak boleh negatif.')}`)
         }
@@ -72,7 +83,7 @@ async function formEditProduk(req, res) {
 
 async function editProduk(req, res) {
     const idProduk = Number(req.params.id)
-    const namaProduk = (req.body.nama_produk || '').trim();
+    const namaProduk = (req.body.nama_produk || '').trim().replace(/\s+/g, ' ');
     const hargaBeli = Number(req.body.harga_beli);
     const hargaJual = Number(req.body.harga_jual);
     const stok = Number(req.body.stok);
@@ -82,9 +93,20 @@ async function editProduk(req, res) {
     }
 
     try {
+        const cekDuplikat = await pool.query(
+            'SELECT id_produk FROM produk WHERE LOWER(nama_produk) = LOWER($1) AND id_produk <> $2 LIMIT 1',
+            [namaProduk, idProduk]
+        )
+        if (cekDuplikat.rows.length > 0) {
+            return res.redirect(`/produk?error=${encodeURIComponent('Nama produk sudah digunakan produk lain.')}`)
+        }
+
         await pool.query('update produk set nama_produk = $1, harga_beli = $2, harga_jual = $3, stok = $4 where id_produk = $5', [namaProduk, hargaBeli, hargaJual, stok, idProduk])
         res.redirect(`/produk?success=${encodeURIComponent('Berhasil memperbarui detail produk.')}`)
     } catch (err) {
+        if (err.code === '23505') {
+            return res.redirect(`/produk?error=${encodeURIComponent('Nama produk sudah digunakan produk lain.')}`)
+        }
         if (err.code === '23514') {
             return res.redirect(`/produk?error=${encodeURIComponent('Angka tidak boleh negatif.')}`)
         }

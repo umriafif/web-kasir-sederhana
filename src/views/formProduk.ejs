@@ -20,6 +20,7 @@
             <form
               method="POST"
               action="<%= mode === 'edit' ? '/produk/' + produk.id_produk + '?_method=PUT' : '/produk' %>"
+              onsubmit="const btn = this.querySelector('button[type=submit]'); if (btn) btn.disabled = true;"
             >
               <div class="mb-3">
                 <label class="form-label">Nama Produk</label>
